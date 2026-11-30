@@ -4,13 +4,13 @@
 
 > [!TIP]
 > If these images are required on some virtualized platform/cloud, and Mikrotik's official downloads DO NOT WORK on same platform - please let me know either as [issue](https://github.com/tikoci/fat-chr/issues) here or on [Mikrotik's forum](https://forum.mikrotik.com/viewtopic.php?t=184254) – as I've been collecting data.  The current summary is:
-> * **Apple Virtualization Framework**  On Intel, all images should work - see `[tikoci/mikropkl](https://github.com/tikoci/mikropkl)`, which use Apple-based virtualization to run CHR on Intel-based Mac.  On ARM-based M1/M2/M3, CHR using Apple Virtualization has not worked, and likely because not the disk image - RouterOS lack of drivers. _e.g._ Apple uses specific VirtIO drivers that are not present in the RouterOS kernel.
-> * OEMU-based images work without re-packaging with QEMU on ARM64.  See **[Pick your CHR download tool**](https://tikoci.github.com/chr-images.html)**, which allow downloading both Apple (always EFI, on Intel, uses the `fat-chr` image) and QEMU (SeamBIOS on X86, EFI on ARM64, always uses MikroTik official CHR packages), including an "Open in UTM" one-click to a router VM, and QEMU help script `qemu.sh` to quickly launch CHR using QEMU at CLI.
+> * **Apple Virtualization Framework**  On Intel Macs, the x86_64 images built here work - [tikoci/mikropkl](https://github.com/tikoci/mikropkl)'s `chr.x86_64.apple` package uses them to run CHR with Apple Virtualization on Intel-based Macs.  On Apple Silicon (M1 and later), ARM64 CHR cannot run under Apple Virtualization, and it is not the disk image or missing drivers: ARM64 CHR boots a 32-bit ARM (AArch32) `/init` and mostly 32-bit userspace, and Apple Silicon has no AArch32 support. Only emulation (QEMU TCG) runs it there. See [tikoci/mikropkl#13](https://github.com/tikoci/mikropkl/issues/13) and the [root cause](https://github.com/tikoci/quickchr/blob/main/docs/m4-hvf-arm64-investigation.md#root-cause-chain).
+> * QEMU-based images work without re-packaging, including on ARM64.  See **[Pick your CHR download tool](https://tikoci.dev/chr-images.html)**, which offers QEMU packages (SeaBIOS on x86_64, EFI on ARM64, always MikroTik's official CHR images) for both architectures, and the Apple package (EFI, uses the `fat-chr` image) only for x86_64 on Intel Macs, including an "Open in UTM" one-click to a router VM, and QEMU help script `qemu.sh` to quickly launch CHR using QEMU at CLI.
 > * **Vultr** - Mikrotik images only work because the [instructions suggest SystemRescueCD and `dd`](https://help.mikrotik.com/docs/display/ROS/CHR+Vultr+installation), reported that the "@jaclaz method" (used in all post-7.15 [releases](https://github.com/tikoci/fat-chr/releases) work _without_  Mikrotik's "`dd` approach", see [this post](https://forum.mikrotik.com/viewtopic.php?t=184254&hilit=EUFI#p1100169)
 > * **Oracle Cloud using ARM64/Amprere**  Reported that _experimental_ ARM64 7.17beta2 image worked (all other packages are Intel-only).  See @BetaQuasi comment in https://github.com/tikoci/fat-chr/issues/5#issuecomment-2394976574
 
 ## <mark>NEW</mark> "ready-to-run" CHR virtual machines for macOS UTM 
-Please see [tikoci/mikropkl](https://github.com/tikoci/mikropkl) for details.  This project support **both** Apple and QEMU virtual machines for Mac.   The QEMU images are which uses the images build here to support Apple Virtualization in it's UTM RouterOS CHR packages. But with [UTM](https://mac.getutm.app) installed, adding CHR as a virtual machine is now one command.  For example, for 7.19beta4 on ARM-based Mac, it's just:
+Please see [tikoci/mikropkl](https://github.com/tikoci/mikropkl) for details.  It builds **both** Apple and QEMU virtual machines for Mac.  Its x86_64 Apple Virtualization package (Intel Macs) uses the images built here; its QEMU packages, including the ARM64 ones for Apple Silicon, use MikroTik's official images. With [UTM](https://mac.getutm.app) installed, adding CHR as a virtual machine is now one command.  For example, for 7.19beta4 on ARM-based Mac, it's just:
 ```
 open 'utm://downloadVM?url=https://github.com/tikoci/mikropkl/releases/download/chr-7.19beta4/rose.chr.aarch64.qemu.7.19beta4.utm.zip'
 ```
@@ -20,7 +20,7 @@ See [Releases](https://github.com/tikoci/mikropkl/releases) in the `tikoci/mikro
 
 
 ## Use Case
-Mikrotik's virtual machine version of RouterOS ("CHR") is downloadable as a RAW image.  However, this image is incompatible with UEFI-based bootloaders.  Specifically, Apple's Virtualization Framework for [Intel-based MacOS to run RouterOS CHR](https://forum.mikrotik.com/viewtopic.php?t%253D204805#p1057569)
+Mikrotik's virtual machine version of RouterOS ("CHR") is downloadable as a RAW image.  However, the x86_64 image is incompatible with UEFI-based bootloaders (MikroTik's ARM64 image already boots via EFI).  Specifically, Apple's Virtualization Framework for [Intel-based MacOS to run RouterOS CHR](https://forum.mikrotik.com/viewtopic.php?t%253D204805#p1057569)
 which has now evolved in the [tikoci/mikropkl](https://github.com/tikoci/mikropkl) to build both Apple and QEMU CHR images.
 
 ## Implementation Notes
